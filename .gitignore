@@ -12,4 +12,4 @@ practice/
 =======
 practice/
 >>>>>>> c395256 (Week 9: register and log in with bcrypt)
-DATA/app.db
+.idea/
