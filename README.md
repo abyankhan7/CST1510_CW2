@@ -1,99 +1,107 @@
+<div align="center">
+
 # CST1510 Data App
 
-A Streamlit web application for exploring global COVID-19 data. Users register and log in, then search, chart and manage country-level data stored in a SQLite database.
+**A Streamlit web app that lets students and analysts securely explore, chart and manage global COVID-19 data.**
+
+[![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-ff4b4b.svg)](https://streamlit.io/)
+
+<img src="docs/screenshot-dashboard.png" alt="Dashboard screenshot" width="800">
+
+</div>
+
+---
+
+## About
+
+This app lets users register, log in and explore country-level COVID-19 data without writing any code. They can search and sort the data, view summary figures and charts, and add, edit or delete records. The data comes from the open disease.sh API (https://disease.sh) and is stored in a SQLite database.
 
 ## Features
 
-- Register and log in (passwords are hashed with bcrypt)
-- **Data page:** view, search and sort the data
-- **Dashboard page:** summary figures and charts
-- **Manage page:** add, edit and delete records
-- Pages are protected: logged-out users cannot see the data
+- **Secure login** – registration and sign-in with bcrypt-hashed passwords
+- **SQLite database** – full CRUD using parameterised queries
+- **Data page** – view, search and sort the data
+- **Dashboard page** – metrics and charts built with Streamlit
+- **Manage page** – add, edit and delete records
+- **External data** – fetched from the disease.sh API and loaded into the database
 
-## Data
+## Tech Stack
 
-Country-level COVID-19 data from the disease.sh API (https://disease.sh/v3/covid-19/countries). `fetch_data.py` keeps eight columns (country, continent, cases, deaths, recovered, tests, population, active), removes rows with no cases or continent, and saves the result as `DATA/raw.csv`. `load_data.py` then copies it into a SQLite database.
+| Area | Tools |
+|---|---|
+| Language | Python 3.11 |
+| Web app | Streamlit |
+| Database | SQLite |
+| Security | bcrypt |
+| Data | pandas, requests |
 
-## Project structure
+## Getting Started
 
+**Prerequisites:** Python 3.11+ and Git.
+
+```bash
+git clone https://github.com/abyankhan7/CST1510_CW2.git
+cd CST1510_CW2
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python fetch_data.py               # download the data
+python load_data.py                # load it into the database
+streamlit run main.py
 ```
+
+### Configuration
+
+The disease.sh API does not need an API key, so no configuration is required to run the app. If a service that needs a key is added later, store it in `.streamlit/secrets.toml`, which is listed in `.gitignore`. **Never commit this file.**
+
+## Usage
+
+1. **Register** a new account and **log in**.
+2. Open the **Data** page to view, search and sort the data.
+3. Open the **Dashboard** page to see summary figures and charts.
+4. Open the **Manage** page to add, edit or delete records.
+
+<img src="docs/screenshot-login.png" alt="Login page" width="400">
+
+## Project Structure
+
+```text
 CST1510_CW2/
-├── main.py              home page: log in / register
-├── fetch_data.py        API -> DATA/raw.csv
-├── load_data.py         raw.csv -> SQLite database
+├── main.py              # Streamlit entry point (login / home)
+├── pages/
+│   ├── 1_Data.py        # View, search and sort the data
+│   ├── 2_Dashboard.py   # Metrics and charts
+│   └── 3_Manage.py      # Add, edit and delete records
+├── app_model/
+│   ├── db.py            # Database connection
+│   ├── schema.py        # Table definitions
+│   ├── users.py         # User registration and login
+│   ├── records.py       # CRUD functions for records
+│   └── session.py       # Login state and page protection
+├── DATA/                # Raw data and SQLite file
+├── docs/                # Screenshots used in this README
+├── fetch_data.py        # Downloads data from the API
+├── load_data.py         # Loads the data into SQLite
 ├── requirements.txt
 ├── .gitignore
-├── pages/
-│   ├── 1_Data.py        view, search, sort
-│   ├── 2_Dashboard.py   metrics and charts
-│   └── 3_Manage.py      add / edit / delete rows
-├── app_model/
-│   ├── db.py            connect to the database
-│   ├── schema.py        create tables
-│   ├── users.py         register, login, bcrypt
-│   ├── records.py       database operations on the COVID-19 data
-│   └── session.py       who is logged in
-└── DATA/
-    ├── raw.csv
-    └── app.db           (created by load_data.py, not on GitHub)
+└── README.md
 ```
 
-## Installation
+## Security
 
-1. Install Python 3.9 or newer.
-2. Clone the repository and open the folder:
-   ```
-   git clone https://github.com/abyankhan7/CST1510_CW2.git
-   cd CST1510_CW2
-   ```
-3. Create and activate a virtual environment.
-   Windows:
-   ```
-   python -m venv .venv
-   .venv\Scripts\activate
-   ```
-   macOS / Linux:
-   ```
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-4. Install the libraries:
-   ```
-   pip install -r requirements.txt
-   ```
-
-## Running the app
-
-1. (Optional) download fresh data from the API:
-   ```
-   python fetch_data.py
-   ```
-2. Load the data into the database (required the first time, because the database file is not stored on GitHub):
-   ```
-   python load_data.py
-   ```
-3. Start the app:
-   ```
-   streamlit run main.py
-   ```
-4. In the browser, open the **Register** tab, create an account, then **Log in**.
-
-## Testing
-
-To check that the app works, try these steps:
-
-1. Open a page such as Data while logged out. You should see a warning and no data.
-2. Register with a password shorter than 8 characters. It should be refused.
-3. Register a valid account, then log in. The Data, Dashboard and Manage pages should open.
-4. On the Data page, search for a country and sort by a column.
-5. On the Manage page, add a row, edit a value, then delete the row.
-
-## Security notes
-
-- Passwords are never stored in plain text; they are hashed with bcrypt.
-- All database queries use `?` placeholders to prevent SQL injection.
-- The database file, `.env` files and Streamlit secrets are listed in `.gitignore`, so they are never uploaded to GitHub.
+- Passwords are hashed and salted with **bcrypt**; plain-text passwords are never stored.
+- All SQL uses **parameterised queries** to prevent SQL injection.
+- The database file, `.env` files and `.streamlit/secrets.toml` are listed in `.gitignore`, so they are never uploaded to GitHub.
+- Protected pages check `st.session_state` and stop logged-out users from seeing any data.
 
 ## Author
 
-Muhammad Abyan Khan, M01143376, CST1510 Coursework 2
+**Muhammad Abyan Khan** · M01143376 · [GitHub](https://github.com/abyankhan7)
+Built for **CST1510**, Middlesex University.
+
+## Acknowledgements
+
+- **Data:** [disease.sh](https://disease.sh) – open COVID-19 API
+- **Libraries:** [requests](https://docs.python-requests.org/en/latest/index.html), [Streamlit](https://docs.streamlit.io/), [bcrypt](https://pypi.org/project/bcrypt/), [pandas](https://pandas.pydata.org/)
+- **Generative AI:** Claude (Anthropic) was used to help structure and proofread this README and the project report.
