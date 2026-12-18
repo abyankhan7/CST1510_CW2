@@ -3,7 +3,9 @@ main.py - Week 11: the home page. Register and log in here.
 
 Run it:  streamlit run main.py
 """
+from pathlib import Path
 
+from app_model.records import count_records, load_csv
 import streamlit as st
 
 from app_model.db import connect_database
@@ -16,6 +18,15 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+
+# First start on a fresh copy (for example online): fill the database from DATA/raw.csv
+csv_file = Path(__file__).parent / "DATA" / "raw.csv"
+try:
+    is_empty = count_records(conn) == 0
+except Exception:               # the records table does not exist yet
+    is_empty = True
+if is_empty and csv_file.exists():
+    load_csv(conn, csv_file)
 
 st.title("CST1510 Data App")
 
